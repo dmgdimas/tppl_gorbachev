@@ -7,6 +7,8 @@ class TokenType(Enum):
     ID = auto()
     NUMBER = auto()
     OPERATOR = auto()
+    MOD = auto()
+    PRINT = auto()
     ASSIGN = auto()
     SEMI = auto()
     LPAREN = auto()

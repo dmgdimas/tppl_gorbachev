@@ -3,7 +3,7 @@ from .token import Token, TokenType
 
 DIGITS = "0123456789"
 OPERATORS = "+-*/"
-KEYWORDS = {"begin": TokenType.BEGIN, "end": TokenType.END}
+KEYWORDS = {"begin": TokenType.BEGIN, "end": TokenType.END, "mod": TokenType.MOD, "print": TokenType.PRINT}
 PUNCTUATION = {
     ";": TokenType.SEMI,
     "(": TokenType.LPAREN,

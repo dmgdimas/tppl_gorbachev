@@ -1,5 +1,5 @@
 from .lexer import Lexer
-from .nodes import Assign, BinOp, Block, Empty, Node, Number, Program, UnaryOp, Var
+from .nodes import Assign, BinOp, Block, Empty, Node, Number, Program, UnaryOp, Var, Print
 from .token import Token, TokenType
 from .errors import PascalSyntaxError
 
@@ -70,6 +70,8 @@ class Parser:
             return self.complex_statement()
         if type_ == TokenType.ID:
             return self.assignment()
+        if type_ == TokenType.PRINT:
+            return self.print_statement()
         return Empty()
 
     def assignment(self) -> Assign:
@@ -95,10 +97,10 @@ class Parser:
         return node
 
     def term(self) -> Node:
-        """term ::= factor { ( '*' | '/' ) factor }."""
+        """term ::= factor { ( '*' | '/' | mod) factor }."""
         node = self.factor()
         while (self._current_token.type_ == TokenType.OPERATOR
-               and self._current_token.value in ("*", "/")):
+               and self._current_token.value in ("*", "/")) or self._current_token.type_ == TokenType.MOD:
             op = self._current_token
             self._advance()
             node = BinOp(node, op, self.factor())
@@ -129,3 +131,7 @@ class Parser:
         self._pos = 0
         self._current_token = self._tokens[0]
         return self.program()
+
+    def print_statement(self):
+        self.check_token(TokenType.PRINT, "'PRINT'")
+        return Print(self.expr())

@@ -57,3 +57,7 @@ class Program(Node):
 
     def __init__(self, block: Block):
         self.block = block
+
+class Print(Node):
+    def __init__(self, expr: Node):
+        self.expr = expr

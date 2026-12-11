@@ -1,5 +1,5 @@
 from .errors import PascalRuntimeError
-from .nodes import Assign, BinOp, Block, Empty, Node, Number, Program, UnaryOp, Var
+from .nodes import Assign, BinOp, Block, Empty, Node, Number, Program, UnaryOp, Var, Print
 from .parser import Parser
 
 
@@ -50,6 +50,10 @@ class Interpreter(NodeVisitor):
             return left * right
         if right == 0:
             raise PascalRuntimeError("division by zero", node.op.line, node.op.column)
+        if op == "mod":
+            if isinstance(left, float) or isinstance(right, float):
+                raise PascalRuntimeError("float values in mod operation", node.op.line, node.op.column)
+            return left % right
         return left / right
 
     def visit_assign(self, node: Assign) -> None:
@@ -76,3 +80,6 @@ class Interpreter(NodeVisitor):
 
     def run(self, code: str) -> dict:
         return self.visit(self.parser.parse(code))
+
+    def visit_print(self, node: Print) -> None:
+        print(self.visit(node.expr))
