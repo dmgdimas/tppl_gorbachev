@@ -8,8 +8,8 @@
 ```bash
 javac -encoding UTF-8 -d out glow/*.java
 
-java -cp out glow.Main examples/blink.glow                      # симуляция
-java -cp out glow.Main --device /dev/pts/13 examples/blink.glow # устройство
+java -cp out Main examples/blink.glow                      # симуляция
+java -cp out Main --device /dev/pts/13 examples/blink.glow # устройство
 ```
 
 Обёртка под формулировку задания (сама соберёт классы): `python glow/main.py examples/blink.glow`.
@@ -38,7 +38,7 @@ java -cp out glow.Main --device /dev/pts/13 examples/blink.glow # устройс
 ```bash
 socat -d -d PTY,raw,echo=0 PTY,raw,echo=0     # терминал 1, не закрывать
 python simulator.py /dev/pts/12               # терминал 2
-java -cp out glow.Main --device /dev/pts/13 examples/blink.glow   # терминал 3
+java -cp out Main --device /dev/pts/13 examples/blink.glow   # терминал 3
 ```
 
 Порт открывается как файл (`RandomAccessFile`), сторонние библиотеки не нужны. Для реального USB-порта
@@ -60,7 +60,7 @@ java -cp out glow.Main --device /dev/pts/13 examples/blink.glow   # термин
 
 ```bash
 javac -encoding UTF-8 -d out glow/*.java
-java -cp out glow.Tests
+java -cp out Tests
 ```
 
 15 групп проверок: токенизация, комментарии и `300 ms`, позиция синтаксической ошибки, незакрытый блок,
