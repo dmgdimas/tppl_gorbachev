@@ -87,7 +87,7 @@ public class Main {
     }
 
     private static void usage(PrintStream out) {
-        out.println("Использование: java -cp out glow.Main [--device ПОРТ] программа.glow");
+        out.println("Использование: java -cp out Main [--device ПОРТ] программа.glow");
         out.println("  без --device  режим симуляции: трасса состояний и виртуальное время");
         out.println("  --device      режим устройства: кадры в порт и реальные задержки");
     }

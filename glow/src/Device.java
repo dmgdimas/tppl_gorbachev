@@ -7,6 +7,17 @@ public class Device implements AutoCloseable {
 
     public Device(String path) throws IOException {
         port = new RandomAccessFile(path, "rw");
+        waitReady();
+    }
+
+    private void waitReady() throws IOException {
+        String line;
+        while ((line = port.readLine()) != null) {
+            if (line.contains("READY")) {
+                return;
+            }
+        }
+        throw new IOException("устройство не ответило READY");
     }
 
     public void send(String frame) throws IOException {
@@ -18,8 +29,8 @@ public class Device implements AutoCloseable {
                 throw new IOException("устройство закрыло соединение");
             }
             answer = answer.trim();
-        } while (!answer.equals("OK") && !answer.equals("ERR"));
-        if (answer.equals("ERR")) {
+        } while (!answer.endsWith("OK") && !answer.endsWith("ERR"));
+        if (answer.endsWith("ERR")) {
             throw new IOException("устройство ответило ERR на кадр " + frame);
         }
     }

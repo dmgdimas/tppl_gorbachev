@@ -5,14 +5,22 @@
 
 ## Сборка и запуск
 
-```bash
-javac -encoding UTF-8 -d out glow/*.java
+Команды выполняются из каталога `glow`:
 
-java -cp out Main examples/blink.glow                      # симуляция
-java -cp out Main --device /dev/pts/13 examples/blink.glow # устройство
+```bash
+javac -encoding UTF-8 -d out src/*.java
+
+java -cp out Main examples/runner.glow                      # симуляция
+java -cp out Main --device /dev/pts/13 examples/runner.glow # устройство
 ```
 
-Обёртка под формулировку задания (сама соберёт классы): `python glow/main.py examples/blink.glow`.
+Обёртка под формулировку задания (сама соберёт классы):
+
+```bash
+python main.py examples/runner.glow
+python main.py --device /dev/pts/13 examples/runner.glow
+```
+
 Код возврата: 0 - успех, 1 - ошибка. Трасса в stdout, ошибки в stderr.
 
 ## Пример вывода
@@ -33,16 +41,25 @@ java -cp out Main --device /dev/pts/13 examples/blink.glow # устройств�
 недостающие - `000000`, при `leds > 8` отправляются первые 8. Выключенный - `000000`, включённый - цвет
 с яркостью, округление вверх: `(C * B + 99) / 100`. Ответ устройства `OK`/`ERR`; `ERR` - ошибка и код 1.
 
+После открытия порта интерпретатор ждёт строку `READY`, пропуская мусорные строки. Ответ `OK`/`ERR`
+распознаётся по окончанию строки, поэтому мусор перед ответом не мешает.
+
 ## Эмулятор (Linux)
 
 ```bash
 socat -d -d PTY,raw,echo=0 PTY,raw,echo=0     # терминал 1, не закрывать
 python simulator.py /dev/pts/12               # терминал 2
-java -cp out Main --device /dev/pts/13 examples/blink.glow   # терминал 3
+java -cp out Main --device /dev/pts/13 examples/runner.glow   # терминал 3
 ```
 
-Порт открывается как файл (`RandomAccessFile`), сторонние библиотеки не нужны. Для реального USB-порта
-скорость задаётся заранее: `stty -F /dev/ttyUSB0 115200 raw -echo`.
+## Реальная Arduino
+
+```bash
+stty -F /dev/ttyUSB0 115200 raw -echo         # для плат на ttyACM0 путь другой
+java -cp out Main --device /dev/ttyUSB0 examples/runner.glow
+```
+
+Порт открывается как файл (`RandomAccessFile`), сторонние библиотеки не нужны.
 
 ## Ошибки
 
@@ -59,10 +76,11 @@ java -cp out Main --device /dev/pts/13 examples/blink.glow   # терминал 
 ## Тесты
 
 ```bash
-javac -encoding UTF-8 -d out glow/*.java
+javac -encoding UTF-8 -d out src/*.java test/Tests.java
 java -cp out Tests
 ```
 
-15 групп проверок: токенизация, комментарии и `300 ms`, позиция синтаксической ошибки, незакрытый блок,
+16 групп проверок: токенизация, комментарии и `300 ms`, позиция синтаксической ошибки, незакрытый блок,
 цвет и символы, индекс/яркость, предел `wait`, трасса из задания, цвет после `off`/`on`, `repeat 0`,
-вложенные циклы, накопление времени, `all`, формат кадра и округление яркости. При провале - код 1.
+вложенные циклы, накопление времени, `all`, формат кадра и округление яркости, запуск через `Main`.
+При провале - код 1.

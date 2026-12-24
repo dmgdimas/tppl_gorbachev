@@ -1,6 +1,8 @@
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 public class Tests {
@@ -23,6 +25,7 @@ public class Tests {
         testTimeAccumulation();
         testAll();
         testFrameAndBrightness();
+        testMainModes();
         System.out.println();
         System.out.println("Пройдено: " + passed + ", провалено: " + failed);
         if (failed > 0) {
@@ -204,5 +207,31 @@ public class Tests {
         check("яркость с округлением вверх", dim.frame().equals("F" + "808080" + "000000".repeat(7)));
         Interpreter off = run("leds 1; set 0 color #FFFFFF;");
         check("выключенный светодиод чёрный", off.frame().equals("F" + "000000".repeat(8)));
+    }
+
+    private static void testMainModes() {
+        try {
+            Path tmp = Files.createTempFile("glow-test", ".glow");
+            Files.writeString(tmp, "leds 1; on 0;");
+            ByteArrayOutputStream outBytes = new ByteArrayOutputStream();
+            ByteArrayOutputStream errBytes = new ByteArrayOutputStream();
+            PrintStream out = new PrintStream(outBytes, true, StandardCharsets.UTF_8);
+            PrintStream err = new PrintStream(errBytes, true, StandardCharsets.UTF_8);
+
+            int code = Main.run(new String[]{tmp.toString()}, out, err);
+            String text = outBytes.toString(StandardCharsets.UTF_8);
+            check("Main: успешный запуск", code == 0
+                    && text.contains("LED 0 on")
+                    && text.contains("Время завершения программы 0 ms."));
+
+            errBytes.reset();
+            code = Main.run(new String[]{tmp + ".missing"}, out, err);
+            check("Main: файл не найден", code == 1
+                    && errBytes.toString(StandardCharsets.UTF_8).contains("не удалось прочитать файл"));
+
+            Files.deleteIfExists(tmp);
+        } catch (Exception e) {
+            check("Main: тесты без исключений", false);
+        }
     }
 }
