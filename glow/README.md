@@ -55,11 +55,11 @@ java -cp out Main --device /dev/pts/13 examples/runner.glow   # терминал
 ## Реальная Arduino
 
 ```bash
-stty -F /dev/ttyUSB0 115200 raw -echo         # для плат на ttyACM0 путь другой
-java -cp out Main --device /dev/ttyUSB0 examples/runner.glow
+java -cp out Main --device /dev/ttyACM0 examples/runner.glow
 ```
 
-Порт открывается как файл (`RandomAccessFile`), сторонние библиотеки не нужны.
+Порт открывается как последовательное устройство; скорость 115200 и raw-режим настраиваются
+автоматически через `stty`. Сторонние библиотеки не нужны.
 
 ## Ошибки
 
