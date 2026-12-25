@@ -74,6 +74,17 @@ def checksum_ok(packet):
     return (sum(packet[:-1]) & 0xFF) == packet[-1]
 
 
+def values_plausible(spec, row):
+    if spec.name == "server1":
+        _, temperature, pressure = row
+        return (
+            math.isfinite(temperature)
+            and -50.0 <= temperature <= 150.0
+            and 300 <= pressure <= 2000
+        )
+    return all(abs(value) <= 10_000 for value in row[1:])
+
+
 def recv_exact(sock, count):
     """Прочитать ровно count байт, несмотря на дробление потока TCP."""
     data = bytearray()
@@ -203,6 +214,8 @@ class ConnectionWorker(threading.Thread):
 
                         self._stats.record_packet(True)
                         row = self._spec.unpack(packet)
+                        if not values_plausible(self._spec, row):
+                            continue
                         self._queue.put(row)
                         session_valid += 1
 
